@@ -22,7 +22,8 @@ public final class ScrollPoster: ScrollPosting {
         guard ix != 0 || iy != 0 else { return }
         guard let e = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2,
                               wheel1: Int32(iy), wheel2: Int32(ix), wheel3: 0) else { return }
-        e.location = point   // the window under the anchor scrolls, not the one under the moved pointer
+        // Location stays at the live pointer: posting at the HID tap with another location warps the pointer there.
+        // shortcut: scrolls whatever is under the pointer, not the anchor; upgrade with postToPid if that matters.
         e.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
         e.setIntegerValueField(.scrollWheelEventPointDeltaAxis1, value: Int64(iy))
         e.setIntegerValueField(.scrollWheelEventPointDeltaAxis2, value: Int64(ix))
