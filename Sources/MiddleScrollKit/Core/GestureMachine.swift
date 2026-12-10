@@ -44,7 +44,7 @@ public struct GestureMachine {
             swallowNextUp = false
             return (.swallow, [])
 
-        case (.pending(let down, let m, let t), .middleDragged(let dx, let dy)):
+        case (.pending(let down, let m, let t), .middleDragged(let dx, let dy, _)):
             let moved = CGVector(dx: m.dx + dx, dy: m.dy + dy)
             guard hypot(moved.dx, moved.dy) > threshold else {
                 state = .pending(down: down, moved: moved, target: t)
@@ -72,7 +72,7 @@ public struct GestureMachine {
             let v = SpeedCurve.velocity(offset: CGVector(dx: cursor.x - anchor.x, dy: cursor.y - anchor.y), gain: gain)
             let len = hypot(v.dx, v.dy)
             var out: [GestureOutput] = []
-            if v.dx != 0 || v.dy != 0 { out.append(.scroll(ScrollDelta(dx: v.dx * dt, dy: v.dy * dt), at: anchor)) }
+            if v.dx != 0 || v.dy != 0 { out.append(.scroll(ScrollDelta(dx: v.dx * dt, dy: v.dy * dt), at: cursor)) }
             out.append(.updateAnchor(direction: len > 0 ? CGVector(dx: v.dx / len, dy: v.dy / len) : .zero, cursor: cursor))
             return (.pass, out)
 

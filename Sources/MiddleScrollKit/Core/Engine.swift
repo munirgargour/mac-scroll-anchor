@@ -11,6 +11,9 @@ public final class Engine {
     // Everything below is touched only on the tap thread.
     private var machine = GestureMachine()
     private var pressID = 0
+    // While the button is held we swallow drag events, and macOS then reports the press point as the pointer
+    // location, so during a hold the live position comes from the drag events themselves.
+    private var livePointer: CGPoint?
     private var activationObserver: NSObjectProtocol?
 
     public init(poster: ScrollPosting = ScrollPoster(),
@@ -21,7 +24,7 @@ public final class Engine {
         self.overlay = overlay
         tap = EventTap { [unowned self] in self.handle($0) }
         ticker = AutoscrollTicker { [unowned self] dt in
-            let cursor = CGEvent(source: nil)?.location ?? .zero
+            let cursor = self.livePointer ?? CGEvent(source: nil)?.location ?? .zero
             _ = self.feed(.tick(cursor: cursor, dt: dt))
         }
         activationObserver = NSWorkspace.shared.notificationCenter.addObserver(
@@ -40,6 +43,11 @@ public final class Engine {
     }
 
     private func handle(_ input: GestureInput) -> EventDisposition {
+        switch input {
+        case .middleDragged(_, _, let at): livePointer = at
+        case .middleDown, .middleUp: livePointer = nil
+        default: break
+        }
         if case .middleDown(let point) = input, machine.isIdle {
             guard Prefs.enabled,
                   let app = NSWorkspace.shared.frontmostApplication,

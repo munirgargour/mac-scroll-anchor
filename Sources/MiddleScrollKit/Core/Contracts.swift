@@ -13,7 +13,7 @@ public enum ClickTarget: Equatable, Sendable { case page, link, browserChrome, u
 
 public enum GestureInput: Equatable {
     case middleDown(CGPoint)
-    case middleDragged(dx: Double, dy: Double)   // pointer deltas, used only for the 5 pt hold threshold
+    case middleDragged(dx: Double, dy: Double, at: CGPoint) // deltas for the 5 pt hold threshold; live pointer location
     case middleUp
     case targetResolved(ClickTarget)             // async answer for the latest middleDown
     case otherButtonDown                         // left or right button down

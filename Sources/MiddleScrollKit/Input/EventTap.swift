@@ -81,7 +81,8 @@ public final class EventTap {
             case .otherMouseDown: input = .middleDown(event.location)
             case .otherMouseDragged:
                 input = .middleDragged(dx: Double(event.getIntegerValueField(.mouseEventDeltaX)),
-                                       dy: Double(event.getIntegerValueField(.mouseEventDeltaY)))
+                                       dy: Double(event.getIntegerValueField(.mouseEventDeltaY)),
+                                       at: event.location)
             default: input = .middleUp
             }
         case .leftMouseDown, .rightMouseDown: input = .otherButtonDown

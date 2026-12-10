@@ -8,7 +8,7 @@ func runGestureChecks() {
         check(r.0 == d && r.1 == o, "\(why): got \(r)")
     }
     func pending() -> GestureMachine { var m = GestureMachine(); _ = m.handle(.middleDown(p)); return m }
-    func hold() -> GestureMachine { var m = pending(); _ = m.handle(.middleDragged(dx: 6, dy: 0)); return m }
+    func hold() -> GestureMachine { var m = pending(); _ = m.handle(.middleDragged(dx: 6, dy: 0, at: .zero)); return m }
     func auto() -> GestureMachine { var m = pending(); _ = m.handle(.targetResolved(.page)); _ = m.handle(.middleUp); return m }
     // escape passes only in idle, so this proves the machine returned to idle
     func isIdle(_ m: inout GestureMachine, _ why: String) { run(&m, .escape, .pass, [], "\(why) -> idle") }
@@ -28,11 +28,11 @@ func runGestureChecks() {
 
     // pending: threshold and accumulation
     m = pending()
-    run(&m, .middleDragged(dx: 3, dy: 0), .swallow, [], "pending drag under threshold")
-    run(&m, .middleDragged(dx: 0, dy: 5), .swallow, start, "pending drag accumulates past threshold -> hold")
-    run(&m, .middleDragged(dx: 50, dy: 50), .swallow, [], "hold drag swallowed")
+    run(&m, .middleDragged(dx: 3, dy: 0, at: .zero), .swallow, [], "pending drag under threshold")
+    run(&m, .middleDragged(dx: 0, dy: 5, at: .zero), .swallow, start, "pending drag accumulates past threshold -> hold")
+    run(&m, .middleDragged(dx: 50, dy: 50, at: .zero), .swallow, [], "hold drag swallowed")
     m = pending()
-    run(&m, .middleDragged(dx: 5, dy: 0), .swallow, [], "exactly threshold is not past it")
+    run(&m, .middleDragged(dx: 5, dy: 0, at: .zero), .swallow, [], "exactly threshold is not past it")
 
     // target resolution
     m = pending()
@@ -65,7 +65,7 @@ func runGestureChecks() {
         let r = t.handle(.tick(cursor: c, dt: 0.016))
         let v = SpeedCurve.velocity(offset: CGVector(dx: 0, dy: 100), gain: t.gain)
         let upd = GestureOutput.updateAnchor(direction: v == .zero ? .zero : CGVector(dx: 0, dy: v.dy / abs(v.dy)), cursor: c)
-        let expect: [GestureOutput] = v == .zero ? [upd] : [.scroll(ScrollDelta(dx: 0, dy: v.dy * 0.016), at: p), upd]
+        let expect: [GestureOutput] = v == .zero ? [upd] : [.scroll(ScrollDelta(dx: 0, dy: v.dy * 0.016), at: c), upd]
         check(r.0 == .pass && r.1 == expect, "\(n) tick: got \(r)")
     }
 
