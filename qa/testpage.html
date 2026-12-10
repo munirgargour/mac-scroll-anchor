@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MiddleScroll test page</title>
+<meta name="color-scheme" content="light dark">
+<style>
+  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; margin: 0; padding: 0 0 80px; }
+  header.sticky { position: sticky; top: 0; z-index: 10; background: Canvas; color: CanvasText; border-bottom: 1px solid GrayText; padding: 8px 16px; font-weight: 600; }
+  main { padding: 0 16px; }
+  section { margin: 32px 0; padding-top: 8px; border-top: 2px solid GrayText; }
+  #hud { position: fixed; right: 8px; bottom: 8px; z-index: 20; background: #000c; color: #fff; font: 12px/1.4 ui-monospace, monospace; padding: 6px 10px; border-radius: 6px; white-space: pre; }
+  .strip { overflow-x: auto; border: 1px solid GrayText; }
+  .strip > div { width: 6000px; padding: 12px; background: linear-gradient(90deg, #4af, #fa4, #4af, #fa4, #4af); color: #000; white-space: nowrap; }
+  #inner { height: 200px; overflow: auto; border: 2px solid #c33; padding: 8px; }
+  #inner > div { height: 1200px; background: repeating-linear-gradient(#eef 0 40px, #dde 40px 80px); color: #000; padding: 4px; }
+  iframe { width: 100%; height: 220px; border: 2px solid #3a3; }
+  .block-link { display: block; padding: 16px; margin: 8px 0; border: 1px solid GrayText; }
+  textarea { width: 100%; height: 100px; box-sizing: border-box; }
+  input { width: 100%; box-sizing: border-box; }
+  .overlay-wrap { position: relative; }
+  .overlay-wrap .overlay { position: absolute; inset: 0; pointer-events: none; background: #f004; }
+  .line { margin: 0; }
+</style>
+</head>
+<body>
+<header class="sticky">Sticky header (middle-click here: toolbar-like area inside the page; should autoscroll)</header>
+<div id="hud" role="status" aria-label="Scroll position readout">scrollX 0  scrollY 0
+inner 0, 0</div>
+<main>
+  <h1>MiddleScroll test page</h1>
+  <p>Scroll this page with middle-button hold or autoscroll. The HUD (bottom right) shows live positions.</p>
+
+  <section id="links">
+    <h2>Links</h2>
+    <p>Plain link: <a href="#links">same-page link</a> and <a href="about:blank">about:blank link</a>.</p>
+    <h3><a href="#horizontal">Link inside a heading</a></h3>
+    <a class="block-link" href="#nested">Block link (whole box is the link)</a>
+    <p>Middle-click a link: should open a background tab, never autoscroll.</p>
+  </section>
+
+  <section id="horizontal">
+    <h2>Wide horizontal strip</h2>
+    <div class="strip" id="strip"><div>Horizontal strip, 6000 px wide: scroll sideways by moving the pointer left or right of the anchor.</div></div>
+  </section>
+
+  <section id="nested">
+    <h2>Nested scroll container</h2>
+    <p>The red box scrolls on its own. Anchor inside it: the box scrolls. Anchor outside: the page scrolls.</p>
+    <div id="inner"><div>Inner container, 1200 px tall.</div></div>
+  </section>
+
+  <section id="frame">
+    <h2>Same-origin iframe (srcdoc)</h2>
+    <iframe id="frm" title="Test iframe" srcdoc="<body style='margin:0;font:14px sans-serif'><div style='height:1500px;padding:8px;background:repeating-linear-gradient(#efe 0 40px,#dfd 40px 80px)'>Iframe content, 1500 px tall. <a href='about:blank'>iframe link</a></div></body>"></iframe>
+  </section>
+
+  <section id="forms">
+    <h2>Form controls</h2>
+    <p><textarea aria-label="Test textarea">Textarea: middle-click inside, then try scrolling.
+Line 2
+Line 3
+Line 4
+Line 5
+Line 6
+Line 7
+Line 8
+Line 9
+Line 10</textarea></p>
+    <p><input type="text" aria-label="Test input" value="Input field"></p>
+  </section>
+
+  <section id="overlay">
+    <h2>pointer-events: none overlay</h2>
+    <div class="overlay-wrap">
+      <p>Text under a full-width overlay with pointer-events: none. The overlay must not block middle-click autoscroll or link hit-testing. <a href="#overlay">A link under the overlay</a>.</p>
+      <div class="overlay"></div>
+    </div>
+  </section>
+
+  <section id="heavy">
+    <h2>Heavy page</h2>
+    <p><button id="grow" type="button">Grow page to 50,000 lines</button> <span id="growstatus"></span></p>
+  </section>
+
+  <section id="long">
+    <h2>Very long vertical page</h2>
+    <div id="lines"></div>
+  </section>
+</main>
+<script>
+(function () {
+  var hud = document.getElementById('hud'), inner = document.getElementById('inner');
+  function fill(parent, from, to) {
+    var f = document.createDocumentFragment();
+    for (var i = from; i <= to; i++) {
+      var p = document.createElement('p'); p.className = 'line'; p.textContent = 'Line ' + i; f.appendChild(p);
+    }
+    parent.appendChild(f);
+  }
+  fill(document.getElementById('lines'), 1, 3000);
+  document.getElementById('grow').addEventListener('click', function () {
+    fill(document.getElementById('lines'), 3001, 50000);
+    document.getElementById('growstatus').textContent = 'Now 50,000 lines';
+  });
+  function update() {
+    hud.textContent = 'scrollX ' + Math.round(scrollX) + '  scrollY ' + Math.round(scrollY) +
+      '\ninner ' + Math.round(inner.scrollLeft) + ', ' + Math.round(inner.scrollTop);
+  }
+  addEventListener('scroll', update, { passive: true });
+  inner.addEventListener('scroll', update, { passive: true });
+  update();
+})();
+</script>
+</body>
+</html>
